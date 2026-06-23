@@ -1,0 +1,11 @@
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\bin\Debug\net8.0\EpicWorld.Domain.deps.json
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\bin\Debug\net8.0\EpicWorld.Domain.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\bin\Debug\net8.0\EpicWorld.Domain.pdb
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.AssemblyInfoInputs.cache
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.AssemblyInfo.cs
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.csproj.CoreCompileInputs.cache
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\refint\EpicWorld.Domain.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\EpicWorld.Domain.pdb
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Domain\obj\Debug\net8.0\ref\EpicWorld.Domain.dll

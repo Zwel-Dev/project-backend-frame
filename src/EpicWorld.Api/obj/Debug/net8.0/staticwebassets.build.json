@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "FdFJf1byryHUu2ASoXXmDBg2OpuC+zXScr6PB/gObOo=",
+  "Source": "EpicWorld.Api",
+  "BasePath": "_content/EpicWorld.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

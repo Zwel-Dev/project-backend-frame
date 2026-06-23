@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.git
+**/.vs
+**/.vscode
+**/node_modules
+**/TestResults
+**/*.user
+**/*.useraspsettings
+**/appsettings.Development.json
+**/private_key.json
+**/*.pfx
+**/*.p12
