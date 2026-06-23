@@ -11,6 +11,7 @@ C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrast
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorld.Infrastructure.AssemblyInfoInputs.cache
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorld.Infrastructure.AssemblyInfo.cs
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorld.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorld.Infrastructure.sourcelink.json
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorl.35AD68F7.Up2Date
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\EpicWorld.Infrastructure.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Infrastructure\obj\Debug\net8.0\refint\EpicWorld.Infrastructure.dll

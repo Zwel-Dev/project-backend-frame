@@ -177,16 +177,59 @@ EpicWorld.Infrastructure/ Persistence/ (AppDbContext, configs, migrations)
 EpicWorld.Api/            Endpoints/<Module> · Middleware · Program.cs
 ```
 
-- [ ] `AppDbContext` on **SQL Server** (Phase 0 decision); map the schema's tables (`users`, `agent_profiles`, `discount_tiers`, `wallet_transactions`, `deposit_requests`, `bookings`, …) re-targeted to T-SQL types.
-- [ ] **EF migration** `Init` generated from the entities; **create the database from migrations** (`dotnet ef database update`) — the DB does not exist yet. Treat `epic_world_schema.sql` as the reference contract.
-- [ ] **Auth**: JWT issue/validate + **refresh-token rotation** (`refresh_tokens`), `BCrypt` password hashing, `ICurrentUserContext`. Drop Okta/FTP paths.
-- [ ] **RBAC**: scoped admin roles + permissions (`admin_roles`, `permissions`, `role_permissions`, `user_admin_roles`) with policy-based authorization that mirrors the Angular `Permission` map.
-- [ ] **Response envelope** matching the Angular `ApiResponse<T>` / `PaginatedResponse<T>` (so `apiBaseUrl` + `USE_MOCK_*=false` drops in cleanly).
-- [ ] **MediatR behaviours**: validation, logging, and a **transaction/unit-of-work** behaviour (wallet debit + booking + ledger must commit atomically).
-- [ ] **Audit**: `IAuditLogger` writing `audit_logs` on every mutation (before/after).
-- [ ] Swagger + API versioning + global error-handling middleware retained.
+> **It's a big phase — broken into 6 ordered sub-phases (5.1–5.6).** Each ends **green** (and from 5.2, runs against a real DB), so progress is reviewable and reversible. Scope here is the **skeleton + cross-cutting plumbing only** — the identity/RBAC/audit tables. **Feature tables** (`agent_profiles`, `bookings`, `wallet_transactions`, catalog, …) are added with their **Phase 6 vertical slices** (each slice ships its own migration). `epic_world_schema.sql` stays the reference contract.
 
-**DoD:** app boots against a local **SQL Server** `epic_world` (created via `dotnet ef database update`); `/health` + Swagger work; login issues a JWT; an authorized request passes RBAC.
+### ✅ Phase 5.1 — Persistence foundation (DONE 2026-06-23, build green)
+*No database yet — just code.*
+- [x] `BaseEntity` (surrogate `Id`); per-entity timestamps matching the schema (created/updated/`DeletedAt` soft-delete on `User` + a global query filter).
+- [x] Identity/RBAC + cross-cutting entities + enums: `User`, `RefreshToken`, `AdminRole`, `Permission`, `RolePermission`, `UserAdminRole`, `AdminPermissionOverride`, `AuditLog`, `Setting` (+ `AccountRole`/`AccountStatus`/`LoyaltyTier`/`OverrideEffect`/`SettingGroup`).
+- [x] `IEntityTypeConfiguration<T>` for every entity under `Persistence/Configurations` (keys incl. composites, unique indexes, enum→string converters, FK delete behaviours — **CASCADE** for ownership, **NoAction** on actor/creator FKs to avoid SQL Server multiple-cascade-path errors).
+- [x] `AppDbContext` declares the 9 `DbSet<>`s + `ApplyConfigurationsFromAssembly`; **`UseSnakeCaseNamingConvention()`** (EFCore.NamingConventions) so columns/tables match the `epic_world_schema.sql` contract.
+
+**DoD:** ✅ `dotnet build EpicWorld_Backend.sln` → **0 errors**; identity/RBAC set mapped; no DB connection at startup.
+
+### ✅ Phase 5.2 — Migration & DB **ready-made** (DONE 2026-06-23 — DB created day-2)
+*The database doesn't exist yet (created in ~2 days). Everything DB-independent is prepared so creation is a single command.*
+- [x] Solved the EF-tool version issue with a **local tool manifest** (`.config/dotnet-tools.json`, `dotnet-ef` 8.0.8) — no global change. A **design-time factory** (`AppDbContextFactory`) lets `dotnet ef` build the context **without the web app or a DB** (so no EF `Design` needed in the Api project).
+- [x] **`Init` migration generated** (no DB connection): `Persistence/Migrations/*_Init.cs` + snapshot — all 9 tables, snake_case, FKs/indexes/unique constraints verified.
+- [x] **Idempotent seeder** `DbInitializer`: permission catalogue, 6 system roles (`IsSystem`) + role→permission map (mirrors the Angular map), platform settings, bootstrap **Super Admin** (BCrypt, password from `Bootstrap:AdminPassword`).
+- [x] **Guarded auto-migrate on startup** (`Database:AutoMigrate`, default **off**, fail-soft) + config flags; run steps in [docs/DATABASE-SETUP.md](./DATABASE-SETUP.md). App still **boots today with no DB** (`/health` → Healthy, build 0 errors).
+
+**DoD (the one deferred command — day-2):** `dotnet ef database update` (or `AutoMigrate=true`) creates `epic_world`, applies `Init`, and seeds it; the Super Admin can then authenticate. _Everything up to that command is done and verified._
+
+### ✅ Phase 5.3 — API conventions (DONE 2026-06-23, build green + runs)
+- [x] `ApiResponse<T>` (`{ data, message, success }`) + `PaginatedResponse<T>` (`{ items, total, page, pageSize }`) in `Application/Common/Models` — mirror the Angular models so `USE_MOCK_*=false` drops in cleanly (default camelCase JSON).
+- [x] Global **`ExceptionHandlingMiddleware`** → standard error envelope: FluentValidation `ValidationException` → 400 (+ field errors), `NotFoundException` → 404, `ForbiddenAccessException` → 403, `UnauthorizedAccessException` → 401, else 500 (detail in Dev only). Plus `AppRuleException` (400). Registered first in the pipeline.
+- [x] **API versioning** via **Asp.Versioning 8** (default v1.0, assume-when-unspecified, report-versions, URL-segment + `x-api-version` header readers) — replaced the pre-rename `Microsoft.AspNetCore.Mvc.Versioning` 5.1.0. **Swagger groups** Public-API / Admin-API restored with a group-based `DocInclusionPredicate`.
+
+**DoD:** ✅ envelope + paginated models in place; one consistent error shape; **both Swagger group docs serve 200**, UI loads, `/health` Healthy; build 0 errors. _(A sample endpoint returning the envelope arrives with the first Phase 6 slice.)_
+
+### ✅ Phase 5.4 — Identity & authentication (DONE 2026-06-23, build green + runs)
+- [x] `IPasswordHasher` → **BCrypt** (`Infrastructure/Identity/PasswordHasher.cs`); `IJwtTokenService` → `JwtTokenService` (HMAC-SHA256 access token with `userID`/`sub`/`email`/role-code claims; opaque refresh token SHA-256-hashed at rest). `JwtAuth.ResolveKey()` shared by issuer + validator.
+- [x] **CQRS auth** (Application/Features/Authentication): `LoginCommand`, `RefreshTokenCommand` (single-use **rotation** — revoke-on-refresh against `refresh_tokens`), `LogoutCommand` (revoke) + validators + shared `AuthIssuer`. `IAppDbContext` seam added (handlers stay persistence-agnostic).
+- [x] `AuthController` (`/api/v1/auth/{login,refresh,logout,me}`, Admin-API group, envelope responses); `/me` is `[Authorize]` + resolves `ICurrentUserContext`. Status-gated login (pending/rejected/inactive → 403). Okta/FTP/OTP gone.
+
+**DoD:** ✅ endpoints registered + in Swagger; **`/me` → 401 without a token**; login → standard error envelope (500 w/ message when DB absent); build 0 errors, app runs. _Runtime issue-JWT / rotate / current-user verified once the DB exists (day-2)._
+
+### ✅ Phase 5.5 — RBAC & authorization (DONE 2026-06-23, build green + runs)
+- [x] **`IPermissionResolver` / `PermissionResolver`** — reads `user_admin_roles` → `admin_roles`/`role_permissions`, applies `admin_permission_overrides` (grant/deny), `SUPER_ADMIN ⇒ all`. Mirrors the Angular `effectivePermissions` 1:1.
+- [x] **Policy-based authorization** (`Api/Authorization/`): `[HasPermission("code")]` attribute → `perm:code` policy materialised on demand by a `PermissionPolicyProvider`; a `PermissionAuthorizationHandler` resolves the caller's effective set (`userID` claim) and succeeds only if present. Registered in `Program` (+ `AddAuthorization`).
+- [x] **Sample endpoints** (`AdminAccessController`): `GET /api/v1/admin/me/permissions` (`[Authorize]` → resolver) and `GET /api/v1/admin/roles` (`[HasPermission("admins.manage")]`).
+
+**DoD:** ✅ policy wired end-to-end — unauthenticated calls to both gated endpoints return **401**, endpoints show in the Admin-API doc, `/health` Healthy, build 0 errors. _(Authorized-200 and missing-permission-403 are DB-runtime paths, verifiable day-2 once SQL Server is up — the resolver logic mirrors the Angular map.)_
+
+### ✅ Phase 5.6 — MediatR behaviours + audit persistence (DONE 2026-06-23, build green + runs)
+- [x] Pipeline behaviours (`Application/Common/Behaviours`, registered outer→inner): **`LoggingBehaviour`** (request + timing), **`ValidationBehaviour`** (FluentValidation → throws `ValidationException` → 400 envelope), **`TransactionBehaviour`** (opt-in `ITransactionalRequest` → wraps the handler in one DB transaction; commit/rollback — inert until Phase 6 marks money commands).
+- [x] `IAppDbContext` exposes `Database` (transaction seam); `[ApiController]` model-validation suppressed so **all** validation flows through FluentValidation → one consistent envelope.
+- [x] `AuditLogger` now **persists** `audit_logs` (actor id + email, action, entity, before/after JSON, IP, timestamp) instead of just logging — commits atomically when inside a unit-of-work transaction.
+
+**DoD:** ✅ behaviours run (verified: `LoginCommand handled in N ms`); empty **and** invalid login both return the **400 envelope** with per-field errors; build 0 errors. _(Transaction commit/rollback + audit-row persistence are DB-runtime paths for day-2.)_
+
+> **🎉 Phase 5 complete (5.1–5.6).** Clean skeleton + core plumbing done: SQL Server `AppDbContext` (9 identity/RBAC tables) + `Init` migration + idempotent seeder, response envelope + error middleware + versioning + Swagger groups, BCrypt + JWT + refresh-token rotation, effective-permission RBAC with `[HasPermission]` policies, and validation/logging/transaction behaviours + audit persistence. Builds green, boots without a DB, and is **ready for `dotnet ef database update`** the moment SQL Server is up.
+
+**DoD:** an invalid command → 400 with field errors; a mutating command commits atomically and writes an `audit_logs` row.
+
+**Phase 5 exit DoD:** app boots against a local **SQL Server** `epic_world` (created via `dotnet ef database update`); `/health` + Swagger work; login issues a JWT; an authorized request passes RBAC; mutations are validated, transactional, and audited.
 
 ---
 
@@ -225,8 +268,14 @@ Each slice = Domain entity (if new) → Application Commands/Queries + DTOs → 
 | 2 | Strip unnecessary modules | ✅ green (0 errors) |
 | 3 | Prune dependencies | ✅ green (folded into P2) |
 | 4 | Rename SmartFrame → EpicWorld | ✅ green + runs |
-| 5 | Clean skeleton + core plumbing (MySQL/JWT/RBAC/audit) | green + runs |
-| 6 | Scaffold Epic World modules | green, serves admin |
+| 5 | Clean skeleton + core plumbing (**6 sub-phases, 5.1–5.6**) | green + runs |
+| ↳ 5.1 | Persistence foundation (entities + DbContext) | ✅ green |
+| ↳ 5.2 | Migration & seeder (DB applied day-2) | ✅ green (migration + seeder ready) |
+| ↳ 5.3 | API conventions (envelope · errors · versioning) | ✅ green + runs |
+| ↳ 5.4 | Identity & auth (BCrypt · JWT · refresh) | ✅ green + runs |
+| ↳ 5.5 | RBAC & policy authorization | ✅ green + runs |
+| ↳ 5.6 | MediatR behaviours + audit persistence | ✅ green + runs |
+| 6 | Scaffold Epic World modules (feature tables + slices) | green, serves admin |
 | 7 | Verify, document, hand off | green |
 
 > **Sequencing note:** Phases 0–5 are the "clean frame" the request asks for. Phase 6 is feature work that maps 1:1 to the already-built Angular admin, so the backend lands behind a UI that's ready to consume it.

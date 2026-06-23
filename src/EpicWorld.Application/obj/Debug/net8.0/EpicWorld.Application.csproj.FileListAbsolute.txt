@@ -8,6 +8,7 @@ C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Applica
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorld.Application.AssemblyInfoInputs.cache
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorld.Application.AssemblyInfo.cs
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorld.Application.csproj.CoreCompileInputs.cache
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorld.Application.sourcelink.json
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorl.D9ED5C33.Up2Date
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\EpicWorld.Application.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Application\obj\Debug\net8.0\refint\EpicWorld.Application.dll

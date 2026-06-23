@@ -14,8 +14,6 @@ C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\MediatR.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\MediatR.Contracts.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
-C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.AspNetCore.Mvc.Versioning.dll
-C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.Bcl.AsyncInterfaces.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.Data.SqlClient.dll
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Microsoft.EntityFrameworkCore.dll
@@ -83,3 +81,9 @@ C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\obj
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\obj\Debug\net8.0\EpicWorld.Api.pdb
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\obj\Debug\net8.0\EpicWorld.Api.genruntimeconfig.cache
 C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\obj\Debug\net8.0\ref\EpicWorld.Api.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\EFCore.NamingConventions.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\obj\Debug\net8.0\EpicWorld.Api.sourcelink.json
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Asp.Versioning.Abstractions.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Asp.Versioning.Http.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Asp.Versioning.Mvc.dll
+C:\Users\SBS\Desktop\project\Epic-World\Epic-World-Backend\src\EpicWorld.Api\bin\Debug\net8.0\Asp.Versioning.Mvc.ApiExplorer.dll
